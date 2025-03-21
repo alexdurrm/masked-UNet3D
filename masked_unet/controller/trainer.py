@@ -4,7 +4,7 @@ from os.path import join, dirname
 import torch
 from torch import GradScaler
 from torch.nn import DataParallel
-from ray import train
+from ray import tune
 
 from masked_unet.controller.control_functions import get_devices, test_dataloader, process_img
 from masked_unet.utils.io_utils import save_model, load_model, load_checkpoint, save_tif
@@ -117,6 +117,7 @@ class BaseTrainer:
             self.optimizer.load_state_dict(checkpoint["optimizer_state"])
         if load_scheduler and self.lr_scheduler:
             self.lr_scheduler.load_state_dict(checkpoint["scheduler_state"])
+        self.push_to_devices(self.devices)
 
     def resume_training(self, ckpt_path: str, load_optimizer: bool = True, load_scheduler: bool = True, **kwargs):
         self.load_checkpoint(ckpt_path, load_optimizer=load_optimizer, load_scheduler=load_scheduler)
@@ -461,22 +462,26 @@ class RayTrainer(BaseTrainer):
             # In standard DDP training, where the model is the same across all ranks,
             # only the global rank 0 worker needs to save and report the checkpoint
             _, losses, metrics = iter_out["training"]
-            _, val_losses, val_metrics = iter_out["validation"]
             checkpoint_metrics = {
-                "loss":losses.mean().item(), "val_loss": val_losses.mean().item(),
+                "loss": losses.mean().item(),
                 **{name: val.mean().item() for name, val in metrics.items()},
-                **{"val_" + name: val.mean().item() for name, val in val_metrics.items()},
             }
+            if iter_out.get("validation", False):
+                _, val_losses, val_metrics = iter_out.get("validation")
+                checkpoint_metrics.update({
+                    "val_loss": val_losses.mean().item(),
+                    **{"val_" + name: val.mean().item() for name, val in val_metrics.items()},
+                })
             checkpoint = None
             if self._should_checkpoint():
                 self.save_checkpoint(join(tmp_checkpoint_dir, "checkpoint.ckpt"))
-                checkpoint = train.Checkpoint.from_directory(tmp_checkpoint_dir)
-            train.report(checkpoint_metrics, checkpoint=checkpoint)
+                checkpoint = tune.Checkpoint.from_directory(tmp_checkpoint_dir)
+            tune.report(checkpoint_metrics, checkpoint=checkpoint)
 
     def evaluate_dataset(self, dl_test, output_dir, analysis_fn):
         """ Maked predictions on given dataset and return the results """
         # 0. make predictions
-        df, df_pth = test_dataloader(self.model, dataloader=dl_test, output_dir=output_dir)
+        df, df_pth = test_dataloader(self.model, dataloader=dl_test, output_dir=output_dir, device=self.devices[0])
         # 1. convert yhat raw prediction to labeled prediction
         df = process_img(df, process_fn=self.post_process_fn, output_dir=dirname(df_pth), col_output="pred_label",
                          col_kwargs={"y_hat": "pred", "y": "targets"})

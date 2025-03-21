@@ -88,12 +88,15 @@ def single_batch_inference(model, batch, post_process_fn=None, device: str = "cp
     Returns:
         batch dict containing "prediction", "data", "targets", and "info"
     """
-    X = batch["data"].to(device)
-    yhat = model(X)
+    X = batch["data"]
+    yhat = model(X.to(device))
     if post_process_fn is not None:
         y = batch["targets"].to(device)
-        yhat, regY = post_process_fn(yhat, y)
-        batch["targets"] = regY.detach().cpu()
+        yhat, *regY = post_process_fn(yhat, y)
+        if regY is []:
+            batch["targets"] = y.detach().cpu()
+        else:
+            batch["targets"] = regY.detach().cpu()
     batch["prediction"] = yhat.detach().cpu()
     return batch
 

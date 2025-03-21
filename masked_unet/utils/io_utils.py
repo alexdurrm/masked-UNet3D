@@ -96,9 +96,9 @@ def save_model(model: [DataParallel | Module], out_path: str) -> str:
     """
     out_path = splitext(out_path)[0] + ".pt"
     if isinstance(model, DataParallel):
-        torch.save(model.module.cpu(), out_path)
+        torch.save(model.module, out_path)
     else:
-        torch.save(model.cpu(), out_path)
+        torch.save(model, out_path)
     return out_path
 
 
