@@ -14,11 +14,9 @@ from masked_unet.losses.losses import get_loss
 from masked_unet.controller.trainer import RayTrainer
 from masked_unet.losses.metric_functions import volume_ratio, get_accuracy
 from masked_unet.utils.dataframe_utils import stratified_k_fold_split_df, grouped_split_df
-from masked_unet.utils.io_utils import load_yaml, save_text, load_dataframe, load_tif
+from masked_unet.utils.io_utils import load_yaml, save_text, load_dataframe, load_tif, makedirs
 from masked_unet.utils.io_utils import makedirs
 from masked_unet.utils.voxels_utils import post_process
-
-TMP_DIR = "/gpfsscratch/rech/vri/urs18hp"
 
 
 def analysis_fn(df_row):
@@ -75,7 +73,7 @@ def train_fold(config, base_config):
         n_iter = config["training"].get("steps")
         iter_type = "step"
 
-    trainer = RayTrainer(tmp_dir=TMP_DIR, model=model, dataloader_train=dl_train, optimizer=optimizer,
+    trainer = RayTrainer(model=model, dataloader_train=dl_train, optimizer=optimizer,
                          loss_fn=loss_fn, dataloader_val=dl_val, lr_scheduler=scheduler,
                          metrics_fn=metrics_dict, post_process_fn=post_process, devices=None)
     # checkpoints

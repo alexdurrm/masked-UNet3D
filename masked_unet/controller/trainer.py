@@ -1,3 +1,4 @@
+import os
 import tempfile
 from os.path import join, dirname
 import torch
@@ -448,24 +449,23 @@ class Trainer(BaseTrainer):
 
 
 class RayTrainer(BaseTrainer):
-    def __init__(self, tmp_dir, model, dataloader_train, optimizer, loss_fn, dataloader_val=None, lr_scheduler=None,
+    def __init__(self, model, dataloader_train, optimizer, loss_fn, dataloader_val=None, lr_scheduler=None,
                  metrics_fn=None, post_process_fn=None, devices: str | list[str | torch.device] | None = None):
-        self.tmp_dir = tmp_dir
         super().__init__(model, dataloader_train, optimizer, loss_fn, dataloader_val, lr_scheduler, metrics_fn,
                          post_process_fn, devices)
 
     def _post_iteration(self, iter_out):
         super()._post_iteration(iter_out)
 
-        with tempfile.TemporaryDirectory(dir=self.tmp_dir) as tmp_checkpoint_dir:
+        with tempfile.TemporaryDirectory(dir=os.curdir) as tmp_checkpoint_dir:
             # In standard DDP training, where the model is the same across all ranks,
             # only the global rank 0 worker needs to save and report the checkpoint
             _, losses, metrics = iter_out["training"]
             _, val_losses, val_metrics = iter_out["validation"]
             checkpoint_metrics = {
-                "loss":losses.mean(), "val_loss": val_losses.mean(),
-                **{name: val.mean() for name, val in metrics.items()},
-                **{"val_" + name: val.mean() for name, val in val_metrics.items()},
+                "loss":losses.mean().item(), "val_loss": val_losses.mean().item(),
+                **{name: val.mean().item() for name, val in metrics.items()},
+                **{"val_" + name: val.mean().item() for name, val in val_metrics.items()},
             }
             checkpoint = None
             if self._should_checkpoint():
