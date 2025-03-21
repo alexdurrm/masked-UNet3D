@@ -99,3 +99,10 @@ Evaluates the saved model 'model.pt' on the test dataset 'test.csv', also applie
 The predictions are saved in the output directory 'TestPreds' and listed in 'TestPreds/test.csv' along with additional metrics.\
 Additional metrics are computed on cleaned predictions (smoothed + removed additional connected components if more than 2).
 
+### Run a K-fold training
+
+```
+python masked_unet/scripts/k_fold_training_JZ.py config.yaml dataset.csv --k 10 --name KFOLD --gpus_per_trial 2
+```
+This command launches a KFold with 10 repetitions and and stores it in the directory 'KFOLD'.
+Attributes 2gpus per training.
