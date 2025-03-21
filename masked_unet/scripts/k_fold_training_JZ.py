@@ -26,36 +26,43 @@ def analysis_fn(df_row):
     df_row["pred_volume_ratio"] = volume_ratio(pred, label1=1, label2=2, dim=(-1, -2, -3)).item()
     return df_row
 
-
-def train_fold(config, base_config):
-    print("STARTING train_fold :", config)
-    fold = config["Fold"]
-    # handle datasets
-    config = deepcopy(base_config)
-    df_pth = f"df_fold{fold}.csv"
-    if os.path.exists(df_pth):
-        print(f"LOAD DATASETS FOR FOLD {fold}")
-        # load dataset already existent
-        dataset = pd.read_csv(df_pth)
-        train_df = dataset[dataset["Split"] == "Train"]
-        val_df = dataset[dataset["Split"] == "Val"]
-    else:
+def get_fold_train_test_val(main_dataset, fold, division_key, stratify_col):
+    """ Given a base dataset and a fold number, retireve train, val and test sets"""
+    # creates a fold specific dataset indicating which item belong to train/test/val
+    fold_df_pth = f"df_fold{fold}.csv"
+    if not os.path.exists(fold_df_pth):
         print(f"SPLIT DATASETS FOR FOLD {fold}")
         # load and split main dataset
-        base_dataset = load_dataframe(config["main_dataset"])
-        # Split into train/test/val
-        train_val_df = base_dataset[base_dataset["Fold"] != fold]
+        base_dataset = load_dataframe(main_dataset)
+        # retrieve test set by fold id
         test_df = base_dataset[base_dataset["Fold"] == fold]
-        stratify_col = base_config.get("stratify_col", None)
-        division_key = base_config.get("division_key", None)
+        train_val_df = base_dataset[base_dataset["Fold"] != fold]
+        # Split into train/val
         val_df, train_df = grouped_split_df(df=train_val_df, pct_split=0.1, key=division_key, uniform_col=stratify_col)
         train_df = train_df.assign(Split="Train")
         val_df = val_df.assign(Split="Val")
         test_df = test_df.assign(Split="Test")
         # save
         dataset = pd.concat([train_df, val_df, test_df], ignore_index=True)
-        dataset.to_csv(df_pth, index=False)
+        dataset.to_csv(fold_df_pth, index=False)
+    else:
+        print(f"LOAD DATASETS FOR FOLD {fold}")
+        # load dataset already existent
+        dataset = pd.read_csv(fold_df_pth)
+        train_df = dataset[dataset["Split"] == "Train"]
+        val_df = dataset[dataset["Split"] == "Val"]
+        test_df = dataset[dataset["Split"] == "Test"]
+    return train_df, test_df, val_df
 
+def train_fold(config, base_config):
+    print("STARTING train_fold :", config)
+    fold = config["Fold"]
+    # handle datasets
+    config = deepcopy(base_config)
+    main_dataset = config["main_dataset"]
+    division_key = config.get("division_key", None)
+    stratify_col = config.get("stratify_col", None)
+    train_df, test_df, val_df = get_fold_train_test_val(main_dataset, fold, division_key, stratify_col)
     # Get training elements
     model = get_model(config.get("model"))
     optimizer = get_optimizer(config.get("optimizer"), model=model)
@@ -88,7 +95,7 @@ def train_fold(config, base_config):
     # EVALUATION
     print(f"EVALUATING NETWORK ON MAIN DATASET")
     # 4. TEST DATASET OF TRAIN + VAL + TEST
-    dl_test = get_data(config.get("test_dataset", None), dataframe=dataset)
+    dl_test = get_data(config.get("test_dataset", None), dataframe=test_df)
     output_dir = os.path.join(ray.tune.get_context().get_trial_dir(), "Predictions", "Dataset")
     test_results = trainer.evaluate_dataset(dl_test, output_dir, analysis_fn)
     test_results = test_results[["pred_accuracy", "pred_volume_ratio"]].mean().to_dict()
