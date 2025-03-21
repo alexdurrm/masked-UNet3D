@@ -38,6 +38,7 @@ setup(
         "scipy",
         "seaborn",
         "torchsummary",
+        "ray",
     ],
 
     include_package_data=True,
