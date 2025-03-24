@@ -107,7 +107,6 @@ def get_data(config, dataframe=None):
         return None
     if dataframe is not None:
         config["dataframe"] = dataframe
-    dataloader_conf = config.pop("dataloader", None)
     # 1. first get transformations
     augmentations = get_transforms(config.pop("augmentations", None))
     transform = get_transforms(config.pop("transform", None))
@@ -117,6 +116,7 @@ def get_data(config, dataframe=None):
     dataset = DATASETS[cls](**config, augmentations=augmentations,
                             transform=transform, target_transform=target_transform)
     # 3. optionally get dataloader
+    dataloader_conf = config.pop("dataloader", None)
     if dataloader_conf is None:
         return dataset
     else:

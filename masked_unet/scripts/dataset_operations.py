@@ -64,19 +64,6 @@ class Transformation(torch.nn.Module):
         return self.parameters
 
 
-class Rotate(Transformation):
-    def __init__(self, rotation, mode="nearest", reshape=True):
-        self.mode = mode
-        self.reshape = reshape
-        self.op_mat = R.as_matrix(rotation)
-        euler_rot = rotation.as_euler("xyz", degrees=True)
-        super().__init__(RotMode=mode, RotReshape=reshape, RotX=euler_rot[0], RotY=euler_rot[1], RotZ=euler_rot[2])
-
-    def __call__(self, tensor):
-        out = apply_affine_matrix(tensor=tensor, op_mat=self.op_mat, mode=self.mode, reshape=self.reshape)
-        return out
-
-
 class Rescale(Transformation):
     def __init__(self, scale, mode):
         self.rescale_fn = Rescale3D(scale=scale, reshape=True, mode=mode)
@@ -320,7 +307,7 @@ def operation_from_config(config_dict):
     return out
 
 
-TRANSFORMATIONS = {"rotate": Rotate, "rescale": Rescale, "padding": Padding, "cropping": Cropping,
+TRANSFORMATIONS = {"rescale": Rescale, "padding": Padding, "cropping": Cropping,
                    "Hertwig": Hertwig, "AntiHertwig": AntiHertwig,
                    "OrientedDiv": OrientedDiv, "RdmCentroidDiv": RandomCentroidDiv, "SplitSpiral": SplitSpiral,
                    "Defrag": Defragment}
