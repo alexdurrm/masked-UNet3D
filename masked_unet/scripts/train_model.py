@@ -1,7 +1,4 @@
 from argparse import ArgumentParser, ArgumentDefaultsHelpFormatter
-from torch.optim import Adam
-from torch.optim.lr_scheduler import ExponentialLR
-from torch.utils.data import DataLoader
 
 from masked_unet.controller.trainer import Trainer
 from masked_unet.dataset.unetdataset import MaskedUnetDataset, UnetDataset
@@ -13,6 +10,9 @@ from masked_unet.transforms.transform_modules import Random3DRotation, MyPadding
     RandomFlip
 from masked_unet.utils.io_utils import save_tif
 from masked_unet.utils.voxels_utils import post_process
+from torch.optim import Adam
+from torch.optim.lr_scheduler import ExponentialLR
+from torch.utils.data import DataLoader
 
 
 def get_dataset(dataset: str, use_mask: bool, random_label_swap: bool, random_rotate: bool, random_mirror: bool,

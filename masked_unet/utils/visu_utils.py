@@ -2,11 +2,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
-from matplotlib import colormaps, rcParams
-from matplotlib.colors import rgb2hex
 # internal
 from masked_unet.utils.io_utils import load_tif
 from masked_unet.utils.type_utils import to_numpy_convert
+from matplotlib import colormaps, rcParams
+from matplotlib.colors import rgb2hex
 
 #################################################################################
 #           																	#

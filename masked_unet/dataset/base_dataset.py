@@ -1,12 +1,12 @@
 from os.path import join, dirname
 from sys import getsizeof
-from torch import Tensor
-from torch.nn import Sequential
-from torch.utils.data import Dataset
 
 # internal
 from masked_unet.transforms.transform_functions import pad_tensor_sequence
 from masked_unet.utils.io_utils import load_dataframe, load_tif
+from torch import Tensor
+from torch.nn import Sequential
+from torch.utils.data import Dataset
 
 
 class BaseDataset(Dataset):

@@ -3,8 +3,8 @@ from os.path import abspath, join
 
 # internal
 from masked_unet.utils.graph_utils import convert_voxels_to_mesh
-from masked_unet.utils.io_utils import save_text, save_tif
 from masked_unet.utils.io_utils import makedirs
+from masked_unet.utils.io_utils import save_text, save_tif
 from neural_ca.utils.voxels_utils import one_hot
 from torch.utils.tensorboard import SummaryWriter
 from torchsummary import summary

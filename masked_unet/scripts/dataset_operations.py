@@ -7,12 +7,12 @@ import pandas as pd
 import torch
 from masked_unet.synthetics.shape_functions import hertwig_division, anti_hertwig_division, \
     mask_division_through_centroid, split_spiral
-from masked_unet.transforms.transform_functions import apply_affine_matrix, crop_nd_roi, label_defragmentation
+from masked_unet.transforms.transform_functions import crop_nd_roi, label_defragmentation
 from masked_unet.transforms.transform_modules import Rescale3D, MyPadding, Random3DRotation, Random3DScaling
 from masked_unet.utils.dataframe_utils import join_datasets
 from masked_unet.utils.io_utils import load_tif, save_yaml, save_tif, save_text
-from masked_unet.utils.utils import expand_regex
 from masked_unet.utils.io_utils import makedirs
+from masked_unet.utils.utils import expand_regex
 from scipy.spatial.transform import Rotation as R
 
 """
