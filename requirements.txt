@@ -13,3 +13,4 @@ yaml>=0.2.5
 tensorboard>=2.14.0
 imagecodecs>=2023.9.18
 ray==2.10.0
+jupyterlab==4.0.6
