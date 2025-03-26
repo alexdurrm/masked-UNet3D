@@ -25,20 +25,30 @@ def main(output_dir, shape, param_type, iteration_mode, param_space):
 
 
 if __name__ == "__main__":
-    parser = ArgumentParser("create_synthetic_shapes", description="Command to create synthetic shapes", formatter_class=ArgumentDefaultsHelpFormatter)
-    parser.add_argument("output_dir", type=str, help="Where to save the synthetic shape")
+    parser = ArgumentParser("create_synthetic_shapes", description="Script to create synthetic shapes", formatter_class=ArgumentDefaultsHelpFormatter)
+    parser.add_argument("output_dir", type=str, help="Directory where to save the synthetic shape")
     parser.add_argument("shape", type=str, choices=list(SYNTHETIC_SHAPES.keys()),
-                        help="The synthetic shape category to create")
-    parser.add_argument("param_type", choices=["parametric", "geometric", "shape", "common"],
-                        type=str, help="How to interpret the given parameters")
+                        help="The synthetic shape category to create.\n"
+                             "'Cuboid': 'parametric' instanciation takes (a,b,c) setting principal axes. 'geometric' take (a,b,c) setting elongation, flatness, and volume.\n"
+                             "'Ellipsoid: 'parametric' instanciation takes (a,b,c) setting principal axes. 'geometric' take (a,b,c) setting elongation, flatness, and volume.\n"
+                             "'Rod': 'parametric' takes (a,b) setting length and radius. 'geometric' takes (a,b) setting elongation and volume.\n"
+                             "'Spiral': 'parametric' takes (a,b,c) setting base length, height, and radius.")
+    parser.add_argument("param_type", choices=["parametric", "geometric", "shape"],
+                        type=str, help="How to interpret the given parameters, \n"
+                                       "'parametric' gives the base parameters of the shapes: its axes length.\n"
+                                       "'geometric' computes the shape parameters from the given elongation, flatness, and volume.\n"
+                                       "'shape' computes the shape parameters from the expected output image size x,y,z.")
     parser.add_argument("iteration_mode", type=str, default="grid", choices=["grid", "random", "randint"],
-                        help="Iteration mode used to select parameters. ")
+                        help="Iteration mode used to select parameters. \n"
+                             "'grid': Instanciate shapes with all sets of integer parameters in the specified space.\n"
+                             "'random': Instanciate N shapes with randomly selected sets of parameters from the specified space.\n"
+                             "'randint': Instanciate N shapes with randomly selected sets of integer parameters from the specified space.")
     parser.add_argument("param_space", nargs="+", type=str,
-                               help="Parameters used to instantiate shapes, give a range of the shape.\n"
-                                    "If iteration_mode is grid should be of the form '[name:]min[,max[,step]]"
-                                    " [[name:]min[,max[,step]]]*'\n"
-                                    "If iteration_mode is random should be of the form 'N [name:]low,high "
-                                    "[[name:]low,high] [[name:]low,high]'")
+                               help="Parameters used to instantiate shapes, give the name of the parameter (a,b,c) then the range from which it is selected depending on the iteration_mode.\n"
+                                    "If iteration_mode is 'grid' should be of the form 'a:[min,]max[,step]] b:[min,]max[,step]]"
+                                    " [c:[min,]max[,step]]]'\n"
+                                    "If iteration_mode is 'random' or 'randint' should be of the form 'N a:low,high "
+                                    "b:low,high [c:low,high]' where N is the number of required samples.")
     args = parser.parse_args()
     print(args)
     main(output_dir=args.output_dir, shape=args.shape, param_type=args.param_type,

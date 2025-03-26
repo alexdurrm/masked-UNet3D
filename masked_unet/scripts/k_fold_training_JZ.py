@@ -143,7 +143,7 @@ def main(base_config, dataset_pth, k, stratify_col=None, division_key=None, name
     tune_config = ray.tune.TuneConfig(num_samples=1, time_budget_s=total_time_s, search_alg=search_algo)
     run_config = ray.tune.RunConfig(name=name, storage_path=storage, progress_reporter=reporter)
 
-    # 4. Start or resume the cross-validation_epoch
+    # 4. Start or resume the cross-validation
     log_path = os.path.join(storage, name)
     fold_dataset_ckpt = os.path.join(log_path, "main_fold_dataset.csv")
     base_config["main_dataset"] = fold_dataset_ckpt
@@ -186,19 +186,19 @@ def main(base_config, dataset_pth, k, stratify_col=None, division_key=None, name
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(prog="k_fold_training", description="Performs a k_fold cross validation_epoch training", formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+    parser = argparse.ArgumentParser(prog="k_fold_training", description="Performs a k_fold cross validation training: launches k trainings with different test subsets.", formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     # main params
-    parser.add_argument("base_config", type=str, help="Base configuration file to use")
-    parser.add_argument("dataset", type=str, help="Base dataset on which to perform the k-fold cross validation_epoch")
+    parser.add_argument("base_config", type=str, help="Base configuration file to use, a .yaml file containing architecture parameters and so on.")
+    parser.add_argument("dataset", type=str, help="Base dataset on which to perform the k-fold cross ")
     parser.add_argument("--k", type=int, default=10, help="Number of folds to perform, default=10")
-    parser.add_argument("--stratify", type=str, nargs='+', help="Columns of the dataset to use as stratification")
-    parser.add_argument("--division_key", type=str, help="Column of the dataset to keep in the same splits")
+    parser.add_argument("--stratify", type=str, nargs='+', help="Columns of the dataset to use as stratification, ensure that similar values in that column is equally shared in each fold.")
+    parser.add_argument("--division_key", type=str, help="Column of the dataset to keep in the same splits, ensure that similar values are in the same set (train/test/val).")
     # resource parameters
-    parser.add_argument("--name", type=str, help="Name where to save the set of trainings")
-    parser.add_argument("--address", type=str, help="Address of the main ray server")
-    parser.add_argument("--cpus_per_trial", type=int, default=10, help="number of CPUs used per worker, default=10")
-    parser.add_argument("--gpus_per_trial", type=int, default=4, help="number of GPUs used per worker, default=4")
-    parser.add_argument("--total_time_s", type=int, help="total expected time in seconds")
+    parser.add_argument("--name", type=str, help="Name of the directory where to save the set of trainings folds")
+    parser.add_argument("--address", type=str, help="Address of the main ray server, useful if launched from multiple nodes.")
+    parser.add_argument("--cpus_per_trial", type=int, default=10, help="number of CPUs used per worker (1 worker handle 1 fold training), default=10")
+    parser.add_argument("--gpus_per_trial", type=int, default=2, help="number of GPUs used per worker, default=2")
+    parser.add_argument("--total_time_s", type=int, help="total expected time in seconds, ends the k-fold after that")
     parser.add_argument("--available_gpus", type=int, nargs="+", default=None, help="Defines the gpus id that are accessible by the script")
     # load arguments
     args = parser.parse_args()
@@ -206,7 +206,7 @@ if __name__ == "__main__":
     print("BASE CONFIG: ", main_config)
     if args.available_gpus is not None:
         os.environ["CUDA_VISIBLE_DEVICES"] = ",".join(map(str,args.available_gpus))  # Only GPUs 0 and 1 are visible.
-    # launch cross-validation_epoch
+    # launch cross-validation
     main(base_config=main_config, dataset_pth=args.dataset, k=args.k, stratify_col=args.stratify,
          division_key=args.division_key,
          name=args.name, address=args.address, cpus_per_trial=args.cpus_per_trial, gpus_per_trial=args.gpus_per_trial,

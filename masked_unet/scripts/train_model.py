@@ -111,7 +111,9 @@ if __name__ == "__main__":
                                                       "must contain columns 'division_key', 'mother', and 'daughter'.")
     group_trainer.add_argument("iterations", type=int, help="Number of steps/epochs on which to train the model")
     group_trainer.add_argument("--iter_type", choices=["step", "epoch"], default="epoch",
-                               help="Kind of value used to increment iteration, step or epoch")
+                               help="Kind of value used to increment iteration, step or epoch. \n"
+                                    "If 'step' performs one training step then one validation step. \n"
+                                    "If 'epoch' perform one training epoch then one validation epoch.")
     group_trainer.add_argument("--batch_size", type=int, default=16, help="Number of samples per batch")
 
     group_trainer.add_argument("--lr", default=2e-3, type=float, help="Starting learning rate")
@@ -119,18 +121,18 @@ if __name__ == "__main__":
                                help="Gamma parameter of the exponential LR scheduler")
     group_trainer.add_argument("--devices", default=None, nargs="+",
                                help="Device on which to make inference, default takes available space, "
-                                    "can be 'cpu', or 'cuda:X' to indicate the X's gpu.")
+                                    "can be 'cpu', or 'cuda:X' to indicate the X's gpu. ex: 'cuda:0 cuda:1'")
 
     # model parameters
     group_model = parser.add_argument_group(title="Model parameters", description="Network architecture parameters.")
-    group_model.add_argument("--f_maps", default=16, type=int)
-    group_model.add_argument("--num_levels", default=5, type=int)
-    group_model.add_argument("--num_groups", default=16, type=int)
+    group_model.add_argument("--f_maps", default=16, type=int, help="Number of channels after operations of the first level, double at every level.")
+    group_model.add_argument("--num_levels", default=5, type=int, help="Number of UNet levels.")
+    group_model.add_argument("--num_groups", default=16, type=int, help="Number of groups in group normalization layer.")
 
     # logs
     group_logs = parser.add_argument_group(title="Logs", description="Frequencies at which to log during training.")
     group_logs.add_argument("--val_every", type=int, default=1,
-                            help="Indicates the number of iterations at which to perform a validation_epoch")
+                            help="Indicates the number of iterations at which to perform a validation")
     group_logs.add_argument("--ckpt_every", type=int, default=1,
                             help="Indicates the number of iterations at which to perform a checkpoint of the training")
     group_logs.add_argument("--sample_every", type=int, default=-1,
@@ -140,7 +142,7 @@ if __name__ == "__main__":
     group_inv = parser.add_argument_group(title="Invariances",
                                           description="Optional transformation invariance required for the model")
     group_inv.add_argument("--label_invariance", default=False, action="store_true",
-                           help="If set, loss is computed to be independent from the daughter labels")
+                           help="If set, loss and accuracy are computed to be independent from the daughter labels ordering")
     group_inv.add_argument("--translation_invariance", default=False, action="store_true",
                            help="If set, uses a masked-UNet to remove the UNet's padding and translation invariance.")
     group_inv.add_argument("--symmetry_invariance", default=False, action="store_true",
@@ -151,7 +153,7 @@ if __name__ == "__main__":
                                 "batches.")
     group_inv.add_argument("--scale_invariance", default=None, nargs=2, metavar=("min", "max"), type=float,
                            help="If set, scaling augmentation is added by randomly rescaling the data by factors "
-                                "given in input")
+                                "given in input range")
 
     # Resuming properties
     group_resume = parser.add_argument_group(title="Resume training",

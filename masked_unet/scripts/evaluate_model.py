@@ -151,9 +151,9 @@ if __name__ == '__main__':
     group1.add_argument("--random_label_swap", default=False, action="store_true",
                         help="If the dataloader should randomly swap the target labels.")
     group1.add_argument("--random_rotate", default=False, action="store_true",
-                        help="If the dataloader should rotate the data.")
+                        help="If the dataloader should randomly rotate the data.")
     group1.add_argument("--random_mirror", default=False, action="store_true",
-                        help="If the dataloader should randomly mirror along one dimension.")
+                        help="If the dataloader should randomly mirror the data along one dimension.")
     group1.add_argument("--random_rescale", default=None, type=float, nargs=2, metavar=("Min", "Max"),
                         help="If the dataset should randomly rescale the data, indicate a tuple with min and max "
                              "scaling factors.")
@@ -163,13 +163,13 @@ if __name__ == '__main__':
     # Output options
     group2 = parser.add_argument_group('Options', "Optional arguments for inference and outputs")
     group2.add_argument("--no_targets", default=False, action="store_true",
-                        help="Apply inference but does no compute accuracy between predictions and targets")
+                        help="Apply inference but does no compute accuracy between predictions and targets, use it when no target is available.")
     group2.add_argument("--clean_preds", default=False, action="store_true",
-                        help="Applies a custom pipeline to clean the predicted outputs such that there are 2 connex "
-                             "regions and the division interface is smoothed.")
+                        help="Applies a custom pipeline to clean the predicted outputs such that if there are more "
+                             "than 2 connected components removes the smaller ones.")
     group2.add_argument("--devices", default=None, nargs="+",
                         help="Device on which to make inference, default takes available space, can be 'cpu', "
-                             "or 'cuda:X' to indicate the X's gpu.")
+                             "or 'cuda:X' to indicate the X's gpu. ex: 'cuda:0 cuda:1' ")
     group2.add_argument("--output_dir", type=str, default="TestPreds",
                         help="Optional, the directory where to save the predicted outputs.")
     args = parser.parse_args()

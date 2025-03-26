@@ -21,12 +21,12 @@ def main(args):
 
 
 if __name__ == '__main__':
-    parser = ArgumentParser("Code to randomly split a dataframe in train/test/val", formatter_class=ArgumentDefaultsHelpFormatter)
-    parser.add_argument("dataframe", type=str, help="path to the original dataframe to split")
-    parser.add_argument("--division_key", type=str, default=None, help="Key used to split, default is index")
+    parser = ArgumentParser("Code to randomly split a dataframe in train.csv/test.csv/val.csv", formatter_class=ArgumentDefaultsHelpFormatter)
+    parser.add_argument("dataframe", type=str, help="path to the original dataframe to split in train")
+    parser.add_argument("--division_key", type=str, default=None, help="Key used to split, default is index. Ensures that the same values from this column stay in the same set.")
     parser.add_argument("--train_ratio", type=float, default=0.8,
-                        help="Ratio of the initial dataframe used in train set")
-    parser.add_argument("--test_val_ratio", type=float, default=0.5, help="Ratio of the non training set test set")
-    parser.add_argument("--uniform_col", type=str, default=None, help="Key to dispatch uniformly in all splits")
+                        help="Ratio of the initial dataframe used in the train set")
+    parser.add_argument("--test_val_ratio", type=float, default=0.5, help="Ratio of the remaining dataframe used in test set, the remainding is used in val set.")
+    parser.add_argument("--uniform_col", type=str, default=None, help="Key to dispatch uniformly in all sets. Ensure that same values from this column are almost equally present in all sets.")
     args = parser.parse_args()
     main(args)
