@@ -30,7 +30,7 @@ def analysis_fn(df_row):
 def get_fold_train_test_val(main_dataset, fold, division_key, stratify_col):
     """ Given a base dataset and a fold number, retireve train, val and test sets"""
     # creates a fold specific dataset indicating which item belong to train/test/val
-    fold_df_pth = f"df_fold{fold}.csv"
+    fold_df_pth = join(ray.tune.get_context().get_trial_dir(), f"df_fold{fold}.csv")
     if not os.path.exists(fold_df_pth):
         print(f"SPLIT DATASETS FOR FOLD {fold}")
         # load and split main dataset
@@ -56,8 +56,9 @@ def get_fold_train_test_val(main_dataset, fold, division_key, stratify_col):
     return train_df, test_df, val_df
 
 def train_fold(config, base_config):
-    print("STARTING train_fold :", config)
+    trial_dir = ray.tune.get_context().get_trial_dir()
     fold = config["Fold"]
+    print(f"STARTING train_fold : {fold} in {traial_dir}\n{config}")
     # handle datasets
     config = deepcopy(base_config)
     main_dataset = config["main_dataset"]
@@ -82,22 +83,22 @@ def train_fold(config, base_config):
         n_iter = config["training"].get("steps")
         iter_type = "step"
 
-    trainer = RayTrainer(model=model, dataloader_train=dl_train, optimizer=optimizer,
-                         loss_fn=loss_fn, dataloader_val=dl_val, lr_scheduler=scheduler,
-                         metrics_fn=metrics_dict, post_process_fn=post_process, devices=None)
+    trainer = RayTrainer(model=model, optimizer=optimizer,
+                         loss_fn=loss_fn, lr_scheduler=scheduler,
+                         metrics_fn=metrics_dict, post_process_fn=post_process, devices=None, trial_dir=trial_dir)
     # checkpoints
     if checkpoint := ray.tune.get_checkpoint():
         with checkpoint.as_directory() as tmp_checkpoint_dir:
             print(f"LOADING PREVIOUS CHECKPOINT: {tmp_checkpoint_dir}")
             trainer.load_checkpoint(os.path.join(tmp_checkpoint_dir, 'checkpoint.ckpt'))
 
-    trainer.train(n_iter=n_iter,iter_type=iter_type, ckpt_every=ckpt_every, val_every=val_every)
+    trainer.train(dl_train=dl_train, n_iter=n_iter, dl_val=dl_val, iter_type=iter_type, ckpt_every=ckpt_every, val_every=val_every)
 
     # EVALUATION
     print(f"EVALUATING NETWORK ON MAIN DATASET")
     # 4. TEST DATASET OF TRAIN + VAL + TEST
     dl_test = get_data(config.get("test_dataset", None), dataframe=test_df)
-    output_dir = os.path.join(ray.tune.get_context().get_trial_dir(), "Predictions", "Dataset")
+    output_dir = os.path.join(trial_dir, "Predictions", "Dataset")
     test_results = trainer.evaluate_dataset(dl_test, output_dir, analysis_fn)
     test_results = test_results[["pred_accuracy", "pred_volume_ratio"]].mean().to_dict()
     print(f"ENDED EVALUATION ON MAIN DATASET")
@@ -113,7 +114,7 @@ def train_fold(config, base_config):
         except KeyError:
             print("CANCELLING EVALUATION")
             break
-        output_dir = os.path.join(ray.tune.get_context().get_trial_dir(), "Predictions", test_ds_name)
+        output_dir = os.path.join(trial_dir, "Predictions", test_ds_name)
         # evaluate
         result = trainer.evaluate_dataset(dl_test, output_dir, analysis_fn)
         print(f"ENDED TEST {test_ds_name} WITH DF LEN: {len(result)}")

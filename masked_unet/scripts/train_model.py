@@ -86,17 +86,12 @@ def main(train_set, validation_set, batch_size: int, iterations: int, iter_type:
     metric_fn = SwappedLabelsLoss(Accuracy(labels=[1, 2], dims=(-1, -2, -3)), swp_labels=[1, 2], choose_min=False)
     metrics_dict = {"SwapAccuracy": metric_fn}
 
-    sample_batch = next(iter(dl_train))
-    save_tif(sample_batch["data"][0], out_path="sample_data.tif")
-    save_tif(sample_batch["targets"][0], out_path="sample_target.tif")
-
     # construct trainer and train
     trainer = Trainer(model=model, optimizer=optimizer, lr_scheduler=scheduler,
-                      dataloader_train=dl_train, dataloader_val=dl_val,
                       loss_fn=loss_fn, metrics_fn=metrics_dict, devices=devices, post_process_fn=post_process)
     if resume_from is not None:
         trainer.load_checkpoint(path=resume_from, load_optimizer=load_optimizer, load_scheduler=load_scheduler)
-    trainer.train(n_iter=iterations, iter_type=iter_type, val_every=val_every,
+    trainer.train(dl_train=dl_train, n_iter=iterations, dl_val=dl_val, iter_type=iter_type, val_every=val_every,
                   ckpt_every=ckpt_every, sample_every=sample_every)
 
 

@@ -278,4 +278,5 @@ def get_eigenvec_from_pos(positions: torch.Tensor, center: bool, allow_symmetric
 
 
 def post_process(y_hat, y):
+    """ Given a network prediction [B,C,D,H,W] returns a labelised version [B,D,H,W] setting all background values to 0"""
     return (proba_to_label(y_hat[..., -2:, :, :, :], dim=-4) + 1) * (y != 0) # [0, 1, 2]

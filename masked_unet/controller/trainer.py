@@ -22,15 +22,13 @@ from torch.nn import DataParallel
 class BaseTrainer:
     """ Perform a training and simply logs the training state in the terminal """
 
-    def __init__(self, model, dataloader_train, optimizer, loss_fn, dataloader_val=None, lr_scheduler=None,
+    def __init__(self, model, optimizer, loss_fn, lr_scheduler=None,
                  metrics_fn=None, post_process_fn=None, devices: str | list[str | torch.device] | None = None):
         self.model = load_model(model)
-        self.dataloader_train = dataloader_train
         self.optimizer = optimizer
         self.loss_fn = loss_fn
         self.post_process_fn = post_process_fn
         # optional elements
-        self.dataloader_val = dataloader_val
         self.lr_scheduler = lr_scheduler
         self.metrics_dict = {} if metrics_fn is None else metrics_fn
 
@@ -42,6 +40,7 @@ class BaseTrainer:
         # working states
         self._iter_stop = None
         self._iter_type = None
+        self.dataloader_train, self.dataloader_val = None, None
         self.iter_train, self.iter_val = None, None
         self._current_iter = 0
         self._current_step = 0
@@ -95,7 +94,7 @@ class BaseTrainer:
         checkpoint = {
             "current_step": self._current_step,
             "current_epoch": self._current_epoch,
-            "model_state": self.model.state_dict(),
+            "model_state": self.model.module.state_dict() if isinstance(self.model, DataParallel) else self.model.state_dict(),
             "optimizer_state": self.optimizer.state_dict(),
             "scheduler_state": self.lr_scheduler.state_dict() if self.lr_scheduler else None,
         }
@@ -197,20 +196,28 @@ class BaseTrainer:
     #       TRAINING        #
     #########################
 
-    def train(self, n_iter: int, iter_type: str = "epoch", ckpt_every: int = 1, val_every: int = 1):
+    def train(self, dl_train, n_iter: int, dl_val=None, iter_type: str = "epoch", ckpt_every: int = 1, val_every: int = 1):
         """
         Launch all the steps of a complete Training
         Args:
+            dl_train: training dataloader to set model parameters
             n_iter: number of training iterations to perform
+            dl_val: validation dataloader to perform validation
             iter_type: kind of iteration to perform, either "epoch" or "step"
             ckpt_every: number of iterations between each checkpoint
         """
-        # 0. setup variables
+        # save input and target samples
+        sample_batch = next(iter(dl_train))
+        save_tif(sample_batch["data"][0], out_path="sample_data.tif")
+        save_tif(sample_batch["targets"][0], out_path="sample_target.tif")
+        # setup variables
+        self.dataloader_train = dl_train
+        self.dataloader_val = dl_val
         self._iter_type = iter_type
         self._iter_stop = self._current_iter + n_iter
         self.ckpt_every = ckpt_every
         self.val_every = val_every
-        # set variables
+        # set variables depending on iter type
         if self._iter_type == "step":
             self._current_iter = self._current_step
             training_epoch_or_step = self._step_iteration
@@ -379,15 +386,15 @@ class BaseTrainer:
 class Trainer(BaseTrainer):
     """ Trainer with common tensorboard logging options """
 
-    def __init__(self, model, dataloader_train, optimizer, loss_fn, *args, **kwargs):
-        super().__init__(model, dataloader_train, optimizer, loss_fn, *args, **kwargs)
+    def __init__(self, model, optimizer, loss_fn, *args, **kwargs):
+        super().__init__(model, optimizer, loss_fn, *args, **kwargs)
         self.sample_every = 1
         self.sample_dir = makedirs("TrainingPreds")
         self.logger = TensorboardLogger()
 
-    def train(self, n_iter: int, iter_type: str = "epoch", ckpt_every=1, val_every=1, sample_every=1):
+    def train(self, dl_train, n_iter: int, dl_val=None, iter_type: str = "epoch", ckpt_every=1, val_every=1, sample_every=1):
         self.sample_every = sample_every
-        return super().train(n_iter=n_iter, iter_type=iter_type, ckpt_every=ckpt_every, val_every=val_every)
+        return super().train(dl_train=dl_train, n_iter=n_iter, dl_val=dl_val, iter_type=iter_type, ckpt_every=ckpt_every, val_every=val_every)
 
     def should_sample(self):
         return (self.sample_every > 0) and (self._current_iter % self.sample_every) == 0
@@ -450,13 +457,18 @@ class Trainer(BaseTrainer):
 
 
 class RayTrainer(BaseTrainer):
-    def __init__(self, model, dataloader_train, optimizer, loss_fn, dataloader_val=None, lr_scheduler=None,
-                 metrics_fn=None, post_process_fn=None, devices: str | list[str | torch.device] | None = None):
-        super().__init__(model, dataloader_train, optimizer, loss_fn, dataloader_val, lr_scheduler, metrics_fn,
+    def __init__(self, model, optimizer, loss_fn, lr_scheduler=None,
+                 metrics_fn=None, post_process_fn=None, devices: str | list[str | torch.device] | None = None, trial_dir:str=""):
+        super().__init__(model, optimizer, loss_fn, lr_scheduler, metrics_fn,
                          post_process_fn, devices)
+        self.trial_dir = trial_dir
+        self.ckpt_dir = join(self.trial_dir, self.ckpt_dir)
+
 
     def _post_iteration(self, iter_out):
-        super()._post_iteration(iter_out)
+        # Increment learning_rate scheduler
+        if self.lr_scheduler:
+            self.lr_scheduler.step()
 
         with tempfile.TemporaryDirectory(dir=os.curdir) as tmp_checkpoint_dir:
             # In standard DDP training, where the model is the same across all ranks,
@@ -477,6 +489,15 @@ class RayTrainer(BaseTrainer):
                 self.save_checkpoint(join(tmp_checkpoint_dir, "checkpoint.ckpt"))
                 checkpoint = tune.Checkpoint.from_directory(tmp_checkpoint_dir)
             tune.report(checkpoint_metrics, checkpoint=checkpoint)
+
+    def _post_train(self):
+        """
+        Perform last logging at the end of the Training
+        """
+        with tempfile.TemporaryDirectory(dir=os.curdir) as tmp_checkpoint_dir:
+            self.save_checkpoint(join(tmp_checkpoint_dir, f"last_checkpoint.pt"))
+        path_model = save_model(model=self.model, out_path=join(self.trial_dir, "model.pt"))
+        print("NUMBER OF OOM: {} \nModel saved at: {}".format(self.n_oom, path_model))
 
     def evaluate_dataset(self, dl_test, output_dir, analysis_fn):
         """ Maked predictions on given dataset and return the results """
