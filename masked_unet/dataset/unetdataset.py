@@ -110,12 +110,13 @@ def get_data(config, dataframe=None):
     augmentations = get_transforms(config.pop("augmentations", None))
     transform = get_transforms(config.pop("transform", None))
     target_transform = get_transforms(config.pop("target_transform", None))
+    dataloader_conf = config.pop("dataloader", None)
     # 2. then get dataset
     cls = config.pop("cls").lower()
+    print(config)
     dataset = DATASETS[cls](**config, augmentations=augmentations,
                             transform=transform, target_transform=target_transform)
     # 3. optionally get dataloader
-    dataloader_conf = config.pop("dataloader", None)
     if dataloader_conf is None:
         return dataset
     else:

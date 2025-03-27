@@ -1,6 +1,7 @@
 import argparse
 import os
 from copy import deepcopy
+from os.path import join
 
 import pandas as pd
 import ray
@@ -58,7 +59,7 @@ def get_fold_train_test_val(main_dataset, fold, division_key, stratify_col):
 def train_fold(config, base_config):
     trial_dir = ray.tune.get_context().get_trial_dir()
     fold = config["Fold"]
-    print(f"STARTING train_fold : {fold} in {traial_dir}\n{config}")
+    print(f"STARTING train_fold : {fold} in {trial_dir}\n{config}")
     # handle datasets
     config = deepcopy(base_config)
     main_dataset = config["main_dataset"]
