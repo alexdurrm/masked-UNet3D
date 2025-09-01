@@ -1,0 +1,97 @@
+training:
+  steps: 5
+  ckpt_every: 1
+
+train_dataset:
+  cls: "MaskedUnetDataset"
+  n_channel_data: 2
+  std_noise: 0.1
+
+  augmentations:
+    - cls: "Random3dRotation"
+    - cls: "ROICropper"
+      bg_label: 0
+      dims: [-1, -2, -3]
+
+  dataloader:
+    batch_size: 4
+    num_workers: 2
+    shuffle: True
+    pin_memory: True,
+    prefetch_factor: 2
+    persistent_workers: True
+    drop_last: True
+
+val_dataset:
+  cls: "MaskedUnetDataset"
+  n_channel_data: 2
+  std_noise: 0.1
+  
+  augmentations:
+    - cls: "Random3dRotation"
+    - cls: "ROICropper"
+      bg_label: 0
+      dims: [ -1, -2, -3 ]
+
+  dataloader:
+    batch_size: 4
+    num_workers: 2
+    shuffle: True
+    pin_memory: True,
+    prefetch_factor: 2
+    persistent_workers: True
+    drop_last: False
+    
+test_dataset:
+  cls: "MaskedUnetDataset"
+  n_channel_data: 2
+  std_noise: 0
+
+  dataloader:
+    batch_size: 4
+    num_workers: 2
+    shuffle: False
+    pin_memory: False,
+    prefetch_factor: 2
+    persistent_workers: True
+    drop_last: False
+
+model:
+  cls: "Unet3D"
+  in_channels: 3
+  out_channels: 3
+  final_sigmoid: False
+  f_maps: 16
+  num_groups: 16
+  num_levels: 5
+  is_segmentation: False
+  conv_padding: "same"
+  conv_padding_mode: "zeros"
+  mask_usage: "propagate"
+  mask_layer: 0
+
+optimizer:
+  cls: "Adam"
+  lr: 0.002
+  weight_decay: 0.5
+
+scheduler:
+  cls: "ExponentialLR"
+  gamma: 0.9998
+
+loss:
+  cls: "UnetLoss"
+  gamma: 0
+  label_mask: 0
+  interest_channels: [1,2]
+  swap_labels: [1,2]
+
+metrics:
+  - cls: "swappedLabelsLoss"
+    name: "accuracy"
+    swp_labels: [1, 2]
+    choose_min: False
+    loss_fn:
+      cls: "Accuracy"
+      labels: [1, 2]
+      dims: [-1, -2, -3]

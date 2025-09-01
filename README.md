@@ -169,10 +169,10 @@ Additional metrics are computed on cleaned predictions (removes smallest connect
 ### Run a K-fold training
 
 ```
-python masked_unet/scripts/k_fold_training_JZ.py config.yaml dataset.csv --k 10 --name KFOLD --gpus_per_trial 2
+python masked_unet/scripts/k_fold_training_JZ.py config_example.yaml dataset/join_datasets.csv --k 3 --name testKFold --cpus_per_trial 4 --gpus_per_trial 1
 ```
-This command launches a KFold with 10 repetitions and stores it in the directory 'KFOLD'.
-Attributes 2gpus per training.
+This command launches a KFold with k=3 repetitions and stores it in the directory 'testKFOLD'.
+Attributes 4cpus and 1gpus per training.
 
 ## Script Use-cases
 If you want to create your own scripts or notebooks using masked_unet you can import it as long as you installed the package.

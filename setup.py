@@ -31,7 +31,6 @@ setup(
         "scipy",
         "tqdm",
         "attrs",
-        "ray",
         "tensorboard",
         "torch",
         "torch-vision",
