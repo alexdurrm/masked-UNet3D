@@ -158,7 +158,7 @@ def load_model(model: str | Module | DataParallel, device: str = "cpu") -> Modul
         torch module of the model
     """
     if isinstance(model, str):
-        model = torch.load(model, map_location=device)
+        model = torch.load(model, map_location=device, weights_only=False)
     if isinstance(model, DataParallel):
         model = model.module
     return model.to(device)

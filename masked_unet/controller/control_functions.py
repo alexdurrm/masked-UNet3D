@@ -1,15 +1,14 @@
 from os.path import join, abspath
-
 import pandas as pd
 import torch
-from masked_unet.utils.io_utils import save_tif, load_tif
-from masked_unet.utils.logging_utils import save_batch
 from ray import tune
 from ray.tune import CLIReporter
 from ray.tune.schedulers import ASHAScheduler
 from torch.cuda import device_count
 from torch.optim import Adam, SGD
 from torch.optim.lr_scheduler import ExponentialLR, OneCycleLR
+from masked_unet.utils.io_utils import save_tif, load_tif
+from masked_unet.utils.logging_utils import save_batch
 
 OPTIMIZERS = {"adam": Adam, "sgd": SGD}
 SAMPLING_SPACES = {"loguniform": tune.loguniform, "uniform": tune.uniform,
@@ -184,7 +183,7 @@ def get_fine_tuning_config(config: dict) -> dict:
     return out_dict
 
 
-def get_reporter(config=None):
+def get_reporter(config: dict = None):
     if config is None:
         reporter = CLIReporter(metric_columns=["loss", "accuracy"])
     else:
@@ -192,7 +191,7 @@ def get_reporter(config=None):
     return reporter
 
 
-def get_optimizer(config, model):
+def get_optimizer(config: dict, model):
     """
     General function used to retrieve an optimizer from config dict
     Args:
@@ -208,7 +207,7 @@ def get_optimizer(config, model):
     return optimizer
 
 
-def get_scheduler(config, optimizer):
+def get_scheduler(config: dict, optimizer):
     """
     General function used to retrieve a scheduler from a config dict
     Args:

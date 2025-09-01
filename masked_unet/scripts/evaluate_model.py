@@ -143,18 +143,18 @@ if __name__ == '__main__':
                                      formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument("model", type=str, help="Path to the saved .pt model.")
     parser.add_argument("dataset", type=str, help="Dataset on which to evaluate the model.")
-    parser.add_argument("--no_mask", action="store_true", default=False,
-                        help="Set if should use the original Unet instead of masked-UNet")
+    parser.add_argument("--use_mask", action="store_true", default=False,
+                        help="Set if should use the masked-UNet instead of the UNet.")
 
     # DL options to have random transformations
     group1 = parser.add_argument_group('Transformations', "Optional transformations to use during inference")
     group1.add_argument("--random_label_swap", default=False, action="store_true",
                         help="If the dataloader should randomly swap the target labels.")
-    group1.add_argument("--random_rotate", default=False, action="store_true",
+    group1.add_argument("--random_rotation", default=False, action="store_true",
                         help="If the dataloader should randomly rotate the data.")
-    group1.add_argument("--random_mirror", default=False, action="store_true",
-                        help="If the dataloader should randomly mirror the data along one dimension.")
-    group1.add_argument("--random_rescale", default=None, type=float, nargs=2, metavar=("Min", "Max"),
+    group1.add_argument("--random_flipping", default=False, action="store_true",
+                        help="If the dataloader should randomly flip the data along one dimension.")
+    group1.add_argument("--random_scaling", default=None, type=float, nargs=2, metavar=("Min", "Max"),
                         help="If the dataset should randomly rescale the data, indicate a tuple with min and max "
                              "scaling factors.")
     group1.add_argument("--random_padding", default=None, type=int, nargs=2, metavar=("Min", "Max"),
@@ -174,5 +174,7 @@ if __name__ == '__main__':
                         help="Optional, the directory where to save the predicted outputs.")
     args = parser.parse_args()
 
-    main(args.model, args.dataset, args.output_dir, args.random_label_swap, args.random_rotate, args.random_mirror,
-         args.random_rescale, args.random_padding, not args.no_mask, args.no_targets, args.clean_preds, args.devices)
+    main(model=args.model, dataset=args.dataset, output_dir=args.output_dir,
+         random_label_swap=args.random_label_swap, random_rotate=args.random_rotation,
+         random_mirror=args.random_flipping, random_rescale=args.random_scaling, random_padding=args.random_padding,
+         use_mask=args.use_mask, no_targets=args.no_targets, clean_preds=args.clean_preds, devices=args.devices)

@@ -2,9 +2,11 @@ import argparse
 import os
 from copy import deepcopy
 from os.path import join
-
 import pandas as pd
 import ray
+from ray.tune import CLIReporter
+from ray.tune.search import BasicVariantGenerator
+
 # internal
 from masked_unet.controller.control_functions import get_reporter, get_optimizer, get_scheduler
 from masked_unet.controller.trainer import RayTrainer
@@ -17,8 +19,6 @@ from masked_unet.utils.dataframe_utils import stratified_k_fold_split_df, groupe
 from masked_unet.utils.io_utils import load_yaml, save_text, load_dataframe, load_tif
 from masked_unet.utils.io_utils import makedirs
 from masked_unet.utils.voxels_utils import post_process
-from ray.tune import CLIReporter
-from ray.tune.search import BasicVariantGenerator
 
 
 def analysis_fn(df_row):
@@ -28,8 +28,9 @@ def analysis_fn(df_row):
     df_row["pred_volume_ratio"] = volume_ratio(pred, label1=1, label2=2, dim=(-1, -2, -3)).item()
     return df_row
 
+
 def get_fold_train_test_val(main_dataset, fold, division_key, stratify_col):
-    """ Given a base dataset and a fold number, retireve train, val and test sets"""
+    """ Given a base dataset and a fold number, retrieve train, val and test sets"""
     # creates a fold specific dataset indicating which item belong to train/test/val
     fold_df_pth = join(ray.tune.get_context().get_trial_dir(), f"df_fold{fold}.csv")
     if not os.path.exists(fold_df_pth):
@@ -55,6 +56,7 @@ def get_fold_train_test_val(main_dataset, fold, division_key, stratify_col):
         val_df = dataset[dataset["Split"] == "Val"]
         test_df = dataset[dataset["Split"] == "Test"]
     return train_df, test_df, val_df
+
 
 def train_fold(config, base_config):
     trial_dir = ray.tune.get_context().get_trial_dir()

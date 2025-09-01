@@ -94,7 +94,8 @@ class BaseTrainer:
         checkpoint = {
             "current_step": self._current_step,
             "current_epoch": self._current_epoch,
-            "model_state": self.model.module.state_dict() if isinstance(self.model, DataParallel) else self.model.state_dict(),
+            "model_state": self.model.module.state_dict() if isinstance(self.model,
+                                                                        DataParallel) else self.model.state_dict(),
             "optimizer_state": self.optimizer.state_dict(),
             "scheduler_state": self.lr_scheduler.state_dict() if self.lr_scheduler else None,
         }
@@ -196,7 +197,8 @@ class BaseTrainer:
     #       TRAINING        #
     #########################
 
-    def train(self, dl_train, n_iter: int, dl_val=None, iter_type: str = "epoch", ckpt_every: int = 1, val_every: int = 1):
+    def train(self, dl_train, n_iter: int, dl_val=None, iter_type: str = "epoch", ckpt_every: int = 1,
+              val_every: int = 1):
         """
         Launch all the steps of a complete Training
         Args:
@@ -278,9 +280,9 @@ class BaseTrainer:
                 batch_val = next(self.iter_val)
             val_preds, val_losses, val_metrics = self.validation_step(batch_val)
             self._log_metrics(losses=val_losses, metrics=val_metrics, mode="val")
-            iter_out = {"training":(preds, losses, metrics), "validation":(val_preds, val_losses, val_metrics)}
+            iter_out = {"training": (preds, losses, metrics), "validation": (val_preds, val_losses, val_metrics)}
         else:
-            iter_out =  {"training":(preds, losses, metrics), "validation":None}
+            iter_out = {"training": (preds, losses, metrics), "validation": None}
         return iter_out
 
     def _post_iteration(self, iter_out):
@@ -308,6 +310,7 @@ class BaseTrainer:
         self._current_epoch += 1
         losses = torch.Tensor()
         metrics = {name: torch.Tensor() for name in self.metrics_dict.keys()}
+        preds = None
         for batch in dataloader:
             try:
                 preds, step_loss, step_metrics = self.train_step(batch)
@@ -347,6 +350,7 @@ class BaseTrainer:
         """
         losses = torch.Tensor()
         metrics = {name: torch.Tensor() for name in self.metrics_dict.keys()}
+        preds = None
         with torch.no_grad():
             for batch_val in dataloader:
                 try:
@@ -392,9 +396,11 @@ class Trainer(BaseTrainer):
         self.sample_dir = makedirs("TrainingPreds")
         self.logger = TensorboardLogger()
 
-    def train(self, dl_train, n_iter: int, dl_val=None, iter_type: str = "epoch", ckpt_every=1, val_every=1, sample_every=1):
+    def train(self, dl_train, n_iter: int, dl_val=None, iter_type: str = "epoch", ckpt_every=1, val_every=1,
+              sample_every=1):
         self.sample_every = sample_every
-        return super().train(dl_train=dl_train, n_iter=n_iter, dl_val=dl_val, iter_type=iter_type, ckpt_every=ckpt_every, val_every=val_every)
+        return super().train(dl_train=dl_train, n_iter=n_iter, dl_val=dl_val, iter_type=iter_type,
+                             ckpt_every=ckpt_every, val_every=val_every)
 
     def should_sample(self):
         return (self.sample_every > 0) and (self._current_iter % self.sample_every) == 0
@@ -458,12 +464,12 @@ class Trainer(BaseTrainer):
 
 class RayTrainer(BaseTrainer):
     def __init__(self, model, optimizer, loss_fn, lr_scheduler=None,
-                 metrics_fn=None, post_process_fn=None, devices: str | list[str | torch.device] | None = None, trial_dir:str=""):
+                 metrics_fn=None, post_process_fn=None, devices: str | list[str | torch.device] | None = None,
+                 trial_dir: str = ""):
         super().__init__(model, optimizer, loss_fn, lr_scheduler, metrics_fn,
                          post_process_fn, devices)
         self.trial_dir = trial_dir
         self.ckpt_dir = join(self.trial_dir, self.ckpt_dir)
-
 
     def _post_iteration(self, iter_out):
         # Increment learning_rate scheduler
@@ -512,4 +518,4 @@ class RayTrainer(BaseTrainer):
         return test_results
 
 
-TRAINERS = {"basetrainer": BaseTrainer, "trainer": Trainer, "raytrainer":RayTrainer}
+TRAINERS = {"basetrainer": BaseTrainer, "trainer": Trainer, "raytrainer": RayTrainer}

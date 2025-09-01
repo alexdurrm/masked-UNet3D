@@ -195,20 +195,6 @@ class AntiHertwig(Transformation):
         return output
 
 
-class OrientedDiv(Transformation):
-    def __init__(self, mother_label, orientation):
-        self.orientation = orientation
-        self.mother_label = mother_label
-        str_orientation = {f"NormPlane{i + 1}": x for i, x in enumerate(orientation)}
-        super().__init__(Division="OrientedDiv", MotherLabel=mother_label, **str_orientation)
-
-    def __call__(self, tensor):
-        mother_mask = torch.eq(tensor, self.mother_label)
-        sister_mask = mask_division_through_centroid(mother_mask, normal_vec=self.orientation)
-        output = tensor + sister_mask.int()
-        return output
-
-
 class SplitSpiral(Transformation):
     def __init__(self, mother_label, vr=0.5):
         super().__init__(Division="SplitSpiral", MotherLabel=mother_label)
@@ -309,14 +295,14 @@ def operation_from_config(config_dict):
 
 TRANSFORMATIONS = {"rescale": Rescale, "padding": Padding, "cropping": Cropping,
                    "Hertwig": Hertwig, "AntiHertwig": AntiHertwig,
-                   "OrientedDiv": OrientedDiv, "RdmCentroidDiv": RandomCentroidDiv, "SplitSpiral": SplitSpiral,
+                   "RdmCentroidDiv": RandomCentroidDiv, "SplitSpiral": SplitSpiral,
                    "Defrag": Defragment}
 AUGMENTATIONS = {"random_rotate": RandomRotate, "random_rescale": RandomRescale}
 
 
 def operation_from_args(args):
     parser = argparse.ArgumentParser(prog="dataset_operations",
-                                     description='Script used to apply an operation on a list of files', formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+                                     description='Script used to apply an operation on a list of files, always return a .csv file', formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument("output_dir", type=str, help="Where to save the output files")
     parser.add_argument("input_files", type=str, nargs="+", help="Files on which to operate")
     subparser = parser.add_subparsers(dest="command")
@@ -349,7 +335,7 @@ def operation_from_args(args):
                             help="If true does not append a suffix to the output file")
     # CROPPING
     crop_parser = subparser.add_parser("cropping", help="crop border of images")
-    crop_parser.add_argument("bg_label", type=int, default=0, help="background label")
+    crop_parser.add_argument("--bg-label", type=int, default=0, help="background label to crop")
     crop_parser.add_argument("--no-suffix", default=False, action="store_true",
                              help="If true does not append a suffix to the output file")
     # RANDOM ROTATE
@@ -402,14 +388,6 @@ def operation_from_args(args):
     split_spiral_parser = subparser.add_parser("SplitSpiral", help="Custom division for spiral shapes")
     split_spiral_parser.add_argument("--mother_label", type=int, default=1, help="label to divide")
     split_spiral_parser.add_argument("--no-suffix", default=False, action="store_true",
-                                     help="If true does not append a suffix to the output file")
-
-    # ORIENTED TISSUE DIVISION
-    oriented_div_parser = subparser.add_parser("OrientedDiv", help="Divide through centroid along given direction")
-    oriented_div_parser.add_argument("--mother_label", type=int, default=1, help="label to divide")
-    oriented_div_parser.add_argument("normal_vec", type=float, nargs='+', default=[0, 0, 0],
-                                     help="Normal vector to the division plane")
-    oriented_div_parser.add_argument("--no-suffix", default=False, action="store_true",
                                      help="If true does not append a suffix to the output file")
 
     # JOINING DATASETS
