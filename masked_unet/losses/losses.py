@@ -1,8 +1,9 @@
 import torch
 import torch.nn.functional as F
+from torch.nn import Module
+
 # internal
 from masked_unet.utils.voxels_utils import compute_pos_weights
-from torch.nn import Module
 
 
 #################################################################################

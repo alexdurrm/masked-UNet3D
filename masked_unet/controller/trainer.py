@@ -3,13 +3,15 @@ import tempfile
 from os.path import join, dirname
 
 import torch
+from ray import tune
+from torch import GradScaler
+from torch.nn import DataParallel
+
+# internal
 from masked_unet.controller.control_functions import get_devices, test_dataloader, process_img
 from masked_unet.utils.io_utils import makedirs
 from masked_unet.utils.io_utils import save_model, load_model, load_checkpoint, save_tif
 from masked_unet.utils.logging_utils import TensorboardLogger
-from ray import tune
-from torch import GradScaler
-from torch.nn import DataParallel
 
 
 #################################################################################
@@ -463,6 +465,7 @@ class Trainer(BaseTrainer):
 
 
 class RayTrainer(BaseTrainer):
+    """ Trainer used with Ray tune """
     def __init__(self, model, optimizer, loss_fn, lr_scheduler=None,
                  metrics_fn=None, post_process_fn=None, devices: str | list[str | torch.device] | None = None,
                  trial_dir: str = ""):

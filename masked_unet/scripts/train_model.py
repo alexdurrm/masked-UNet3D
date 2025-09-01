@@ -1,16 +1,18 @@
 from argparse import ArgumentParser, ArgumentDefaultsHelpFormatter
+
 from torch.optim import Adam
 from torch.optim.lr_scheduler import ExponentialLR
 from torch.utils.data import DataLoader
 
+# internal
 from masked_unet.controller.trainer import Trainer
 from masked_unet.dataset.unetdataset import MaskedUnetDataset, UnetDataset
 from masked_unet.losses.losses import UnetLoss, SwappedLabelsLoss
 from masked_unet.losses.metric_modules import Accuracy
 from masked_unet.model.Unet3D import UNet3D, MaskedUNet3D
-from masked_unet.utils.voxels_utils import post_process
 from masked_unet.transforms.transform_modules import Random3DRotation, MyPadding, Random3DScaling, ROICropper, \
     RandomLabelSwap, RandomPadding, RandomFlip
+from masked_unet.utils.voxels_utils import post_process
 
 
 def get_dataset(dataset: str, use_mask: bool, random_padding: tuple[int], random_label_swap: bool, random_rotate: bool,

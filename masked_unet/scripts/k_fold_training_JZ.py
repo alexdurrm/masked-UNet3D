@@ -2,13 +2,14 @@ import argparse
 import os
 from copy import deepcopy
 from os.path import join
+
 import pandas as pd
 import ray
 from ray.tune import CLIReporter
 from ray.tune.search import BasicVariantGenerator
 
 # internal
-from masked_unet.controller.control_functions import get_reporter, get_optimizer, get_scheduler
+from masked_unet.controller.control_functions import get_optimizer, get_scheduler
 from masked_unet.controller.trainer import RayTrainer
 from masked_unet.dataset.unetdataset import get_data
 from masked_unet.losses.losses import get_loss
@@ -143,7 +144,7 @@ def main(base_config, dataset_pth, k, stratify_col=None, division_key=None, name
     search_algo = BasicVariantGenerator(constant_grid_search=True)  # Required constant grid for k-folds
 
     # 3. get components for ray tuning
-    reporter = get_reporter()
+    reporter = CLIReporter(metric_columns=["loss", "accuracy"])
     tune_config = ray.tune.TuneConfig(num_samples=1, time_budget_s=total_time_s, search_alg=search_algo)
     run_config = ray.tune.RunConfig(name=name, storage_path=storage, progress_reporter=reporter)
 

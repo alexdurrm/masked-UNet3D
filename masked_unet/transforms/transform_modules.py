@@ -1,10 +1,11 @@
 from random import shuffle
 
+from scipy.spatial.transform import Rotation as R
+from torch.nn import Module
+
 # internal
 from masked_unet.transforms.transform_functions import *
 from masked_unet.utils.iter_utils import get_random_subset
-from scipy.spatial.transform import Rotation as R
-from torch.nn import Module
 
 
 ###############################################################################
@@ -15,6 +16,7 @@ from torch.nn import Module
 
 
 class ROICropper(Module):
+    """ Crop the region of interest by removing as much background label as possible """
     def __init__(self, bg_label, dims: [int | list | tuple | torch.Tensor] = None, **kwargs):
         super().__init__(**kwargs)
         self.bg_label = bg_label
@@ -37,6 +39,7 @@ class ROICropper(Module):
 
 
 class MyPadding(Module):
+    """ Pad the given input """
     def __init__(self, pad, mode="constant", pad_label=0, **kwargs):
         super().__init__(**kwargs)
         self.pad = pad
@@ -60,6 +63,7 @@ class MyPadding(Module):
 
 
 class RandomPadding(MyPadding):
+    """ Randomly pad the given inputs """
     def __init__(self, min_pad, max_pad, pad_label=0, dims=3, **kwargs):
         self.min_pad = min_pad
         self.max_pad = max_pad
@@ -74,6 +78,7 @@ class RandomPadding(MyPadding):
 
 
 class LabelSwap(Module):
+    """ Swap the two labels """
     def __init__(self, label1, label2, **kwargs):
         self.label1, self.label2 = label1, label2
         super().__init__(**kwargs)
@@ -89,6 +94,7 @@ class LabelSwap(Module):
 
 
 class RandomLabelSwap(LabelSwap):
+    """ Randomly swap the two labels with a given probability """
     def __init__(self, label1, label2, p_swap=0.5, **kwargs):
         self.p_swap = p_swap
         self._do_swap = torch.rand(1) > self.p_swap

@@ -1,4 +1,3 @@
-import datetime
 from glob import glob
 
 
@@ -27,11 +26,3 @@ def expand_regex(list_pth: list[str], discard_unfound: bool = True) -> list[str]
         for p in list_pth:
             out += glob(p) or [p]
     return out
-
-
-def get_date_time() -> str:
-    """
-    Get current time and date
-    return the datetime as text
-    """
-    return datetime.datetime.now().strftime("%Y-%m-%d-%H:%M:%S")

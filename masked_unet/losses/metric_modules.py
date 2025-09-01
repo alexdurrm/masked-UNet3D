@@ -1,9 +1,10 @@
 import torch
+from torch.nn import Module
+
 # internal
 from masked_unet.losses.losses import SwappedLabelsLoss
 from masked_unet.losses.metric_functions import get_accuracy, volume_ratio
 from masked_unet.utils.voxels_utils import proba_to_label
-from torch.nn import Module
 
 
 ##########################################################################

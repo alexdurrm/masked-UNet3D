@@ -1,8 +1,6 @@
 from itertools import product
 
 import torch
-from masked_unet.utils.type_utils import check_proba_arrays
-from masked_unet.utils.voxels_utils import get_eigenvec_from_pos
 from torch.nn import functional as F
 from torch.nn.functional import conv3d
 
@@ -14,6 +12,8 @@ except ImportError:
     has_cc_torch = False
 
 # internal
+from masked_unet.utils.type_utils import check_proba_arrays
+from masked_unet.utils.voxels_utils import get_eigenvec_from_pos
 from masked_unet.utils.voxels_utils import check_label_arrays, proba_to_label, unfold_nd
 
 

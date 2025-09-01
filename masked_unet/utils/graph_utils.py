@@ -1,8 +1,9 @@
 import torch
+from torch import conv3d
+
 # internal
 from masked_unet.utils.visu_utils import get_color_dict
 from masked_unet.utils.voxels_utils import unravel_index, ravel_index
-from torch import conv3d
 
 
 def is_cyclic(graph_dict):

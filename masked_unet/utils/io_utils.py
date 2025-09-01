@@ -5,11 +5,12 @@ from os.path import splitext
 import numpy as np
 import torch
 import yaml
-# internal
-from masked_unet.utils.type_utils import numpy_to_tensor, to_numpy_convert
 from pandas import read_csv, DataFrame
 from tifffile import imread, imwrite
 from torch.nn import DataParallel, Module
+
+# internal
+from masked_unet.utils.type_utils import numpy_to_tensor, to_numpy_convert
 
 
 #####################################
@@ -29,7 +30,6 @@ def makedirs(path: str, override: bool = False) -> str:
         shutil.rmtree(path)
         os.makedirs(path)
     return path
-
 
 
 def save_text(text, out_path: str) -> str:

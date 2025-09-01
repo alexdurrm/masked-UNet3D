@@ -616,28 +616,5 @@ def create_conv(in_channels, out_channels, kernel_size, order, num_groups, paddi
     return modules
 
 
-def make_sequential(num_channels, channel_dims):
-    """
-    define a sequential module of 1D-convolutions given specified dimensions
-    Args:
-        num_channels: number of input channels
-        channel_dims: number of intermediate channels
-    Returns:
-        a Module with convolutions
-    """
-    conv3d = torch.nn.Conv3d(num_channels * 3, channel_dims[0], kernel_size=1)
-    relu = torch.nn.ReLU()
-    layer_list = [conv3d, relu]
-    for i in range(1, len(channel_dims)):
-        layer_list.append(
-            torch.nn.Conv3d(channel_dims[i - 1], channel_dims[i], kernel_size=1)
-        )
-        layer_list.append(torch.nn.ReLU())
-    layer_list.append(
-        torch.nn.Conv3d(channel_dims[-1], num_channels, kernel_size=1, bias=False)
-    )
-    return torch.nn.Sequential(*layer_list)
-
-
 def number_of_features_per_level(init_channel_number, num_levels):
     return [init_channel_number * 2 ** k for k in range(num_levels)]

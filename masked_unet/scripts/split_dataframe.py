@@ -1,8 +1,9 @@
 from argparse import ArgumentParser, ArgumentDefaultsHelpFormatter
 
+from pandas import read_csv
+
 # internal
 from masked_unet.utils.dataframe_utils import train_test_split_df
-from pandas import read_csv
 
 
 def main(args):

@@ -1,14 +1,11 @@
-"""
-Code from https://github.com/wolny/pytorch-3dunet
-From paper :  DOI:10.48550/ARXIV.1606.06650
-"""
 import sys
 
 import torch.nn as nn
-# internal
-from masked_unet.model.buildingBlocks import DoubleConv, create_encoders, create_decoders, number_of_features_per_level
 from torch import concat
 from torch.nn import Module
+
+# internal
+from masked_unet.model.buildingBlocks import DoubleConv, create_encoders, create_decoders, number_of_features_per_level
 
 
 class BaseModel(Module):
@@ -29,7 +26,8 @@ class BaseModel(Module):
 
 class Abstract3DUNet(BaseModel):
     """
-    Base class for standard and residual UNet.
+    Base class for standard UNet and masked-UNet.
+    Modified from https://github.com/wolny/pytorch-3dunet
     Args:
         in_channels (int): number of input channels
         out_channels (int): number of output segmentation masks;

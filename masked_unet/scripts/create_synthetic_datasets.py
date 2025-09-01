@@ -1,11 +1,12 @@
 from argparse import ArgumentParser, ArgumentDefaultsHelpFormatter
 from os.path import abspath, join
 
+from pandas import DataFrame
+
 # internal
 from masked_unet.synthetics.shape_modules import SYNTHETIC_SHAPES
 from masked_unet.utils.io_utils import makedirs
 from masked_unet.utils.iter_utils import get_iterator_from_args
-from pandas import DataFrame
 
 
 def main(output_dir, shape, param_type, iteration_mode, param_space):

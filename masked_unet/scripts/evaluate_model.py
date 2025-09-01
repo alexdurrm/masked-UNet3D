@@ -2,6 +2,10 @@ import argparse
 from os.path import dirname
 
 import torch
+from torch.cuda import device_count
+from torch.nn import DataParallel
+from torch.utils.data import DataLoader
+
 # internal
 from masked_unet.controller.control_functions import test_dataloader, process_img, evaluate_predictions
 from masked_unet.dataset.unetdataset import MaskedUnetDataset, UnetDataset
@@ -12,9 +16,6 @@ from masked_unet.transforms.transform_modules import RandomFlip, Random3DScaling
     MyPadding, RandomLabelSwap
 from masked_unet.utils.io_utils import load_model
 from masked_unet.utils.voxels_utils import proba_to_label
-from torch.cuda import device_count
-from torch.nn import DataParallel
-from torch.utils.data import DataLoader
 
 
 def clean_predictions(tensor):

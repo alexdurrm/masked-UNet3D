@@ -1,12 +1,13 @@
 from os.path import join, abspath
+
 import pandas as pd
 import torch
 from ray import tune
-from ray.tune import CLIReporter
 from ray.tune.schedulers import ASHAScheduler
 from torch.cuda import device_count
 from torch.optim import Adam, SGD
 from torch.optim.lr_scheduler import ExponentialLR, OneCycleLR
+
 from masked_unet.utils.io_utils import save_tif, load_tif
 from masked_unet.utils.logging_utils import save_batch
 
@@ -166,29 +167,6 @@ def get_devices(devices: str | list[str | torch.device] | torch.device | None = 
     devices = [torch.device(d) for d in devices]
     print("Playing on devices: {}".format(*devices))
     return devices
-
-
-def get_fine_tuning_config(config: dict) -> dict:
-    """
-
-    Args:
-        config:
-    Returns:
-        tuning parameter space as a dict
-    """
-    out_dict = {}
-    for name_param, param_space in config.items():
-        cls = param_space.pop("cls")
-        out_dict[name_param] = SAMPLING_SPACES[cls](**param_space)
-    return out_dict
-
-
-def get_reporter(config: dict = None):
-    if config is None:
-        reporter = CLIReporter(metric_columns=["loss", "accuracy"])
-    else:
-        raise NotImplementedError("Not ready to take this config: {}".format(config))
-    return reporter
 
 
 def get_optimizer(config: dict, model):

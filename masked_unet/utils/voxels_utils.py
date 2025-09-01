@@ -1,8 +1,9 @@
 import numpy as np
 import torch
+from torch.nn import functional as F
+
 # internal
 from masked_unet.utils.type_utils import check_label_arrays, check_proba_arrays
-from torch.nn import functional as F
 
 
 #################################################################################

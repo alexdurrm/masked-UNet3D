@@ -1,13 +1,14 @@
 from functools import wraps
 from os.path import abspath, join
 
+from torch.utils.tensorboard import SummaryWriter
+from torchsummary import summary
+
 # internal
 from masked_unet.utils.graph_utils import convert_voxels_to_mesh
 from masked_unet.utils.io_utils import makedirs
 from masked_unet.utils.io_utils import save_text, save_tif
 from masked_unet.utils.voxels_utils import one_hot
-from torch.utils.tensorboard import SummaryWriter
-from torchsummary import summary
 
 
 #############################
@@ -123,22 +124,6 @@ class TensorboardLogger:
 #    	my functions		#
 #   						#
 #############################
-
-
-def log_dict(dictionary, out_path):
-    """
-    Saves dict in a text file
-    """
-    txt = "\n".join([f"{k}:{v}" for k, v in dictionary.items()])
-    save_text(txt, out_path)
-
-
-def log_arguments(arguments, out_path):
-    """
-    Saves arguments in a text file
-    """
-    txt = "{}\n".format(arguments)
-    save_text(txt, out_path)
 
 
 def save_batch(batch, output_dir):

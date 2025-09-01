@@ -1,37 +1,7 @@
 from collections import OrderedDict
-from itertools import permutations, product, islice
 from random import randint
 
 from numpy.random import uniform
-
-
-def batched(iterable, n):
-    "Batch data into tuples of length n. The last batch may be shorter."
-    # batched('ABCDEFG', 3) --> ABC DEF G
-    if n < 1:
-        raise ValueError('n must be at least one')
-    it = iter(iterable)
-    while batch := tuple(islice(it, n)):
-        yield batch
-
-
-def iter_mirror_configs(axis=(0, 1, 2)):
-    for swapped_axes in permutations(axis):
-        for new_directions in product([-1, 1], repeat=len(axis)):
-            name = "_".join([["m", "p"][d > 0] + str(abs(a)) for a, d in zip(swapped_axes, new_directions)])
-            yield name, swapped_axes, new_directions
-
-
-def grid_search_iterator(param_dict):
-    """
-    Given a parameter dict
-    Args:
-        param_dict: iterables v with their keyword k
-    Returns:
-        yield a dict of parameters
-    """
-    for param_tuple in product(*param_dict.values()):
-        yield {k: v for k, v in zip(param_dict.keys(), param_tuple)}
 
 
 def rdm_uniform_space_iterator(interval_dict, n_samples, as_integer=False):
@@ -231,10 +201,6 @@ def clean_args_for_random_iterator(arguments):
     return n_samples, dict_out
 
 
-ITERATORS = {"grid": relative_grid_iterator,
-             "random": rdm_uniform_space_iterator}
-
-
 def get_random_subset(data: [tuple | list]) -> list:
     """
     Randomly select a subset of the given data
@@ -247,10 +213,5 @@ def get_random_subset(data: [tuple | list]) -> list:
     return out
 
 
-def iter_euler_rot(n_x, n_y, n_z, avoid_mirror=False):
-    m = 2 if avoid_mirror else 1
-    r_x = [-180 + i * (360 / n_x) for i in range(n_x)]
-    r_y = [-90 + i * (180 / n_y) for i in range(n_y)]
-    r_z = [-180 + i * (360 / n_z) for i in range(n_z)]
-    for x, y, z in product(r_x, r_y, r_z):
-        yield [x / m, y / m, z / m]
+ITERATORS = {"grid": relative_grid_iterator,
+             "random": rdm_uniform_space_iterator}
