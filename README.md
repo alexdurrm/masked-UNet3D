@@ -6,7 +6,7 @@ Project storing a modified version of the U-Net3D, the masked-UNet3D, to learn s
 ## Installation
 1. Install the repository
 ```
-git clone https://private-gitandreylab.versailles.inrae.fr/adurrmeyer/masked-unet.git
+git clone https://forge.inrae.fr/andreylab/masked-unet.git
 ```
 2. Setup the virtual environment and install the required modules.\
 Activating the environment is necessary when running a code that accesses masked_unet.
