@@ -2,6 +2,7 @@
 # masked-UNet3D
 
 Project storing a modified version of the U-Net3D, the masked-UNet3D, to learn single-cell geometric division rules from synthetic and real data.
+Code related to the paper "[Deep learning of geometrical cell division rules](https://arxiv.org/abs/2507.22587)".
 
 ## Installation
 1. Install the repository
