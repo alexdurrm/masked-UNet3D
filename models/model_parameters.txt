@@ -1,0 +1,44 @@
+Model / Batch size / training steps / learning rate / f_maps / num_groups / num_levelrs / expLR
+/ weight decay
+
+Embryo_1C
+
+Embryo_2C
+
+Embryo_4C
+
+Embryo_8A
+
+Embryo_8B
+
+Embryo_16AE
+
+Embryo_16AI
+
+Embryo_16BE
+
+Embryo_16BI
+
+Embryo_all_non_ambiguous: 
+16 / 60000s / 2e-3 / 16 / 16 / 5 / 0.9999 / 0
+
+Embryo_LOO16BI:
+16 / 60000s / 2e-3 / 16 / 16 / 5 / 0.9999 / 0
+
+Mixed Hertwig:
+16 / 200e / 1e-4 / 8 / 8 / 5 / 0.999 / 0.9
+
+Mixed antiHertwig:
+16 / 200e / 1e-4 / 8 / 8 / 5 / 0.999 / 0.9
+
+Cuboid Hertwig:
+16 / 200e / 1e-4 / 8 / 8 / 5 / 0.999 / 0.9
+
+Cuboid antiHertwig:
+16 / 200e / 1e-4 / 8 / 8 / 5 / 0.999 / 0.9
+
+Ellipsoid Hertwig:
+16 / 200e / 1e-4 / 8 / 8 / 5 / 0.999 / 0.9
+
+Ellipsoid antiHertwig:
+16 / 200e / 1e-4 / 8 / 8 / 5 / 0.999 / 0.9

@@ -24,7 +24,7 @@ class BaseModel(Module):
         return out
 
 
-class Abstract3DUNet(BaseModel):
+class Base3DUNet(BaseModel):
     """
     Base class for standard UNet and masked-UNet.
     Modified from https://github.com/wolny/pytorch-3dunet
@@ -132,7 +132,7 @@ class Abstract3DUNet(BaseModel):
         return x
 
 
-class UNet3D(Abstract3DUNet):
+class UNet3D(Base3DUNet):
     """
     3DUnet model from
     `"3D U-Net: Learning Dense Volumetric Segmentation from Sparse Annotation"
@@ -179,6 +179,7 @@ class MaskedUNet3D(UNet3D):
                                            mask_layer=0,
                                            mask_usage="propagate",
                                            **kwargs)
+
 
 MODELS = {"unet3d": UNet3D, "maskedUNet3d":MaskedUNet3D}
 

@@ -372,7 +372,7 @@ def operation_from_args(args):
     # RANDOM DIVISION THROUGH CENTER
     rdm_div_centroid_parser = subparser.add_parser("RdmCentroidDiv", help="Randomly divide through centroid")
     rdm_div_centroid_parser.add_argument("--mother_label", type=int, default=1, help="label to divide")
-    rdm_div_centroid_parser.add_argument("--vr", type=float, default=0.5, help="volume-ratio")
+    # rdm_div_centroid_parser.add_argument("--vr", type=float, default=0.5, help="volume-ratio")
     rdm_div_centroid_parser.add_argument("--no-suffix", default=False, action="store_true",
                                          help="If true does not append a suffix to the output file")
 
