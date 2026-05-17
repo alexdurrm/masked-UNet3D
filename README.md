@@ -2,11 +2,12 @@
 # masked-UNet3D
 
 Project storing a modified version of the U-Net3D, the masked-UNet3D, to learn single-cell geometric division rules from synthetic and real data.
+Code related to the paper "[Deep learning of geometrical cell division rules](https://arxiv.org/abs/2507.22587)".
 
 ## Installation
 1. Install the repository
 ```
-git clone https://forge.inrae.fr/andreylab/masked-unet.git
+git clone https://github.com/alexdurrm/masked-UNet3D.git
 ```
 2. Setup the virtual environment and install the required modules.\
 Activating the environment is necessary when running a code that accesses masked_unet.
