@@ -188,3 +188,8 @@ from masked_unet.model.Unet3D import MaskedUNet3D
 m = MaskedUNet3D(in_channels=3, out_channels=3, f_maps=16, num_groups=16, num_levels=5)
 print(m)
 ```
+
+## Reproducing the paper figures
+
+Two notebooks were given to reproduce the paper figures, Training, and Analysis.
+They require a few inputs from the user, mainly selecting the dataset path and the cell divisions to use. 
