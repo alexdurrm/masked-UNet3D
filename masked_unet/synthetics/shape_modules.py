@@ -62,6 +62,7 @@ class Ellipsoid(AbstractShape):
             self.radii = torch.Tensor([round(a, 6), round(b, 6), round(c, 6)])
         else:
             raise NotImplementedError(f"{param_type} not implemented for {self.__class__.__name__}")
+        assert all(r > 0 for r in self.radii), f"Invalid radii {self.radii}"
         canvas_shape = torch.ceil(2 * (self.radii + pad)).int().tolist()
         self.param_type = param_type
         # create ellipsoid
@@ -117,6 +118,7 @@ class Cuboid(AbstractShape):
             self.axes = torch.Tensor([round(a), round(b), round(c)])
         else:
             raise NotImplementedError(f"{param_type} not implemented for {self.__class__.__name__}")
+        assert all(r > 0 for r in self.axes), f"Invalid axes {self.axes}"
         canvas_shape = torch.ceil(2 * pad + self.axes).int().tolist()
         self.param_type = param_type
         # 2. create cuboid
@@ -167,6 +169,8 @@ class Rod(AbstractShape):
             self.length = 2 * self.radius * elongation
         else:
             raise NotImplementedError(f"{param_type} not implemented for {self.__class__.__name__}")
+        assert self.radius > 0, f"Invalid radius {self.radius}"
+        assert self.length > 0, f"Invalid length {self.length}"
         canvas_shape = [ceil(2 * self.radius + 2 * pad), ceil(2 * self.radius + 2 * pad),
                         ceil(self.length + 2 * pad)]
         self.param_type = param_type
@@ -206,6 +210,9 @@ class Spiral(AbstractShape):
         else:
             raise NotImplementedError(f"{param_type} not implemented for {self.__class__.__name__}")
         self.base, self.height, self.radius = base, height, radius
+        assert self.base > 0, f"Invalid base {self.base}"
+        assert self.height > 0, f"Invalid height {self.height}"
+        assert self.radius > 0, f"Invalid radius {self.radius}"
         # 2. initialize parent
         canvas_shape = [self.base + 2 * pad, self.base + 2 * pad, self.height + 2 * pad]
         super().__init__(canvas_shape=canvas_shape, bg_label=bg_label)

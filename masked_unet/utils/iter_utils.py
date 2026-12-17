@@ -156,7 +156,7 @@ def clean_args_for_grid_iterator(arguments):
         # 2. append stop and step default values if needed
         assert len(values) <= 3, f"Expected less or as much as 3 values for space definition, ex 1,2,3, got {values}"
         if len(values) == 1:
-            values = [0] + values  # push default start value at 0
+            values = [1] + values  # push default start value at 1
         if len(values) == 2:
             values.append(1)  # default step value 1
         # 3. convert what can be to numeric values

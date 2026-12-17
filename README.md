@@ -33,7 +33,7 @@ Creates a directory filled with .tif mask images of synthetic shapes (ellipsoids
 python masked_unet/scripts/create_synthetic_datasets.py dataset Ellipsoid parametric grid a:10,15,2 b:15,20, c:5
 ```
 This command creates a directory dataset with all ellipsoids for which the principal axes a,b,c (integer values) satisfy the given ranges.  
-a$\in$[10,12,14] x b$\in$[15,16,17,18,19] x c$\in$[0,1,2,3,4,5].
+a$\in$[10,12,14] x b$\in$[15,16,17,18,19] x c$\in$[1,2,3,4,5].
 
 ```
 python masked_unet/scripts/create_synthetic_datasets.py dataset2 Cuboid parametric grid a:15,20 b:a,25 c:20,30
@@ -54,7 +54,9 @@ Script to apply transformations on a list of image files.
 ```
 python masked_unet/scripts/dataset_operations.py daughters/ dataset/*.tif Hertwig --mother_label 1
 ```
-This command takes all the .tif images in directory dataset, divides the region labeld 1 using Hertwig rule, and saves the outcomes in daughters directory.
+
+This command takes all the .tif images in directory dataset, divides the region labeled 1 using Hertwig rule, and saves
+the outcomes in daughters directory.
 
 ```
 python masked_unet/scripts/dataset_operations.py dataset/ dataset/Ellipsoid.csv JoinDatasets --daughters dataset/Hertwig.csv
@@ -68,7 +70,9 @@ This command crops all the .tif files found in dataset directory, and saves the 
 The background label used to crop the roi is considered to be 0 by default.
 
 ### split_dataframe.py
-Script to split a dataframe in training/test/val sets. Can also indicate which colum values to keep together or equally distribute.
+
+Script to split a dataframe in training/test/val sets. Can also indicate which column values to keep together or equally
+distribute.
 
 ```
 python masked_unet/scripts/split_dataframe.py main_dataset.csv --train_ratio 0.8 --test_val_ratio 0.5
