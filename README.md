@@ -191,5 +191,5 @@ print(m)
 
 ## Reproducing the paper figures
 
-Two notebooks were given to reproduce the paper figures, Training, and Analysis.
+Two notebooks were given to reproduce the main paper figures, Training, and Analysis.
 They require a few inputs from the user, mainly selecting the dataset path and the cell divisions to use. 
