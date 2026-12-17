@@ -30,10 +30,10 @@ The scripts can be called with parameters "h" or "--help" to display additional 
 Creates a directory filled with .tif mask images of synthetic shapes (ellipsoids, cuboids, etc) with the expected geometric properties.
 
 ```
-python masked_unet/scripts/create_synthetic_datasets.py dataset Ellipsoid parametric grid a:10,15,2 b:15,20, c:5
+python masked_unet/scripts/create_synthetic_datasets.py dataset Ellipsoid parametric grid a:10,15,2 b:15,20 c:3,6,2
 ```
 This command creates a directory dataset with all ellipsoids for which the principal axes a,b,c (integer values) satisfy the given ranges.  
-a$\in$[10,12,14] x b$\in$[15,16,17,18,19] x c$\in$[1,2,3,4,5].
+a$\in$[10,12,14] x b$\in$[15,16,17,18,19] x c$\in$[3,5].
 
 ```
 python masked_unet/scripts/create_synthetic_datasets.py dataset2 Cuboid parametric grid a:15,20 b:a,25 c:20,30
@@ -59,12 +59,12 @@ This command takes all the .tif images in directory dataset, divides the region 
 the outcomes in daughters directory.
 
 ```
-python masked_unet/scripts/dataset_operations.py dataset/ dataset/Ellipsoid.csv JoinDatasets --daughters dataset/Hertwig.csv
+python masked_unet/scripts/dataset_operations.py dataset/ dataset/Ellipsoid.csv JoinDatasets --daughters daughters/Hertwig.csv
 ```
 This command takes the Ellipsoid.csv file containing the path to the mother cells, the Hertwig.csv file containing the path to the daughters, and merge them in a join_datasets.csv file containing mother and daughter paths.
 
 ```
-python /masked_unet/scripts/dataset_operations.py dataset_cropped/ dataset/*.tif cropping --no-suffix --bg-label 0
+python masked_unet/scripts/dataset_operations.py dataset_cropped/ dataset/*.tif cropping --no-suffix --bg-label 0
 ```
 This command crops all the .tif files found in dataset directory, and saves the cropped images in the dataset_cropped directory, saves a Cropped.csv files additionally.
 The background label used to crop the roi is considered to be 0 by default.
@@ -75,7 +75,7 @@ Script to split a dataframe in training/test/val sets. Can also indicate which c
 distribute.
 
 ```
-python masked_unet/scripts/split_dataframe.py main_dataset.csv --train_ratio 0.8 --test_val_ratio 0.5
+python masked_unet/scripts/split_dataframe.py dataset/join_datasets.csv --train_ratio 0.8 --test_val_ratio 0.5
 ```
 Splits the main_dataset in 3 datasets : train.csv (80%), test.csv (10%), and val.csv (10%).
 
@@ -88,7 +88,7 @@ python masked_unet/scripts/train_model.py train.csv val.csv 5 --iter_type epoch 
 Train a UNet for 5 epochs, perform validation, checkpoint, and logs every 1 epoch. No augmentation is applied.
 
 ```
-python masked_unet/scripts/train_model.py train.csv val.csv 5 --iter_type epoch --batch_size 5 --use_mask --label_invariant_loss --label_invariant_met --random_labels_swap --random_flipping --random_rotation --random_scaling 0.5 2 --random_padding 0 5
+python masked_unet/scripts/train_model.py train.csv val.csv 5 --iter_type epoch --batch_size 5 --use_mask --label_invariant_loss --label_invariant_met --random_label_swap --random_flipping --random_rotation --random_scaling 0.5 2 --random_padding 0 5
 ```
 Train a masked-UNet for 5 epochs, perform validation, checkpoint, and logs every 1 epoch. 
 Also uses label invariant loss and metrics. 
@@ -124,7 +124,7 @@ python masked_unet/scripts/dataset_operations.py daughters mothers/Cuboid*.tif H
 # construct main dataset
 python masked_unet/scripts/dataset_operations.py . mothers/Cuboid.csv JoinDatasets --daughters daughters/Hertwig.csv
 # Split into training and test sets
-python masked_unet/scripts/split_dataframe.py dataset.csv --train_ratio 0.8 --test_val_ratio 0.5
+python masked_unet/scripts/split_dataframe.py join_datasets.csv --train_ratio 0.8 --test_val_ratio 0.5
 ```
 The first command line creates a dataset in the directory 'mothers' containing 500 cuboids with randomly selected elongation $\in$ [1,3] , flatness $\in$ [1,3] and volume $\in$ [24000,120000].
 The files are listed in 'mothers/Cuboid.csv' along with additional information.
@@ -159,14 +159,14 @@ python masked_unet/scripts/split_dataframe.py dataset.csv --train_ratio 0.8 --te
 
 ### Train the model
 ```
-python masked_unet/scripts/train_model.py train.csv val.csv 50 --use_mask --label_invariant_loss --label_invariant_met --val_every 2 --random_labels_swap --random_flipping --random_rotation
+python masked_unet/scripts/train_model.py train.csv val.csv 50 --use_mask --label_invariant_loss --label_invariant_met --val_every 2 --random_label_swap --random_flipping --random_rotation
 ```
 Train a masked-unet for 50 epochs on the training set 'train.csv' with the validation set 'val.csv' and perform validation every two epochs.
 The final model is saved as 'model.pt', and directories 'tensorboard_logs', 'Checkpoints', 'TrainingPreds' are created to store logs.
 
 ### Evaluate the model
 ```
-python masked_unet/scripts/evaluate_model.py model.pt test.csv --use_mask --random_labels_swap --random_flipping --random_rotation --clean_preds --output_dir TestPreds
+python masked_unet/scripts/evaluate_model.py model.pt test.csv --use_mask --random_label_swap --random_flipping --random_rotation --clean_preds --output_dir TestPreds
 ```
 Evaluates the saved model 'model.pt' on the test dataset 'test.csv', also applies random rotation and label swapping during inference.\
 The predictions are saved in the output directory 'TestPreds' and listed in 'TestPreds/test.csv' along with additional metrics.\
